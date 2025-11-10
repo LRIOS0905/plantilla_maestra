@@ -1,0 +1,549 @@
+.icon-logout {
+    color: #E74C3C;
+}
+
+.color-options {
+    color: #52BE80;
+}
+
+.app-sidebar__user-avatar {
+    width: 40px;
+    background: gray;
+    padding: 6px;
+}
+
+.app-sidebar__toggle {
+    display: -webkit-flex;
+    display: -moz-flex;
+    display: -ms-flex;
+    display: -o-flex;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font: size 15pt;
+}
+
+.app-sidebar__toggle::before {
+    display: none;
+}
+
+.headerRegister,
+.header-primary {
+    background: #009688;
+    color: #fff;
+}
+
+.headerUpdate {
+    background: #007bff;
+    color: #fff;
+}
+
+.notBlock {
+    display: none;
+}
+
+.color-logout {
+    color: #E74C3C;
+}
+
+
+/*Estilos login*/
+
+#divLoading {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(70, 156, 226, 0.295);
+    z-index: 9999;
+    display: none;
+}
+
+#divLoading img {
+    width: 300px;
+    height: 300px;
+}
+
+.required {
+    color: red;
+    font-size: 13pt;
+    font-weight: bold;
+}
+
+
+/* Estilos del Login */
+
+.login-content {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.login-content .logo {
+    margin-bottom: 40px;
+    font-family: "Niconne";
+    color: #fff;
+}
+
+.login-content .logo h1 {
+    font-size: 52px;
+    font-weight: 400;
+}
+
+.login-content .login-box {
+    position: relative;
+    min-width: 350px;
+    min-height: 350px;
+    background-color: #fff;
+    -webkit-box-shadow: 0px 29px 147.5px 102.5px rgba(0, 0, 0, 0.05), 0px 29px 95px 0px rgba(0, 0, 0, 0.16);
+    box-shadow: 0px 29px 147.5px 102.5px rgba(0, 0, 0, 0.05), 0px 29px 95px 0px rgba(0, 0, 0, 0.16);
+    -webkit-perspective: 800px;
+    perspective: 800px;
+    -webkit-transition: all 0.5s ease-in-out;
+    -o-transition: all 0.5s ease-in-out;
+    transition: all 0.5s ease-in-out;
+}
+
+.login-content .login-box .login-head {
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+.login-content .login-box label {
+    color: #666;
+    font-weight: 700;
+}
+
+.login-content .login-box .utility {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    padding: 1px;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify;
+    justify-content: space-between;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}
+
+.login-content .login-box .btn-container {
+    margin-bottom: 0;
+}
+
+.login-content .login-box .login-form,
+.login-content .login-box .forget-form {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 40px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    -webkit-transition: all 0.5s ease-in-out;
+    -o-transition: all 0.5s ease-in-out;
+    transition: all 0.5s ease-in-out;
+}
+
+.login-content .login-box .forget-form {
+    opacity: 0;
+    -webkit-transform: rotateY(180deg);
+    transform: rotateY(180deg);
+}
+
+.login-content .login-box.flipped {
+    min-height: 300px;
+}
+
+.login-content .login-box.flipped .login-form {
+    opacity: 0;
+    -webkit-transform: rotateY(-180deg);
+    transform: rotateY(-180deg);
+}
+
+.login-content .login-box.flipped .forget-form {
+    opacity: 1;
+    -webkit-transform: rotateY(0deg);
+    transform: rotateY(0deg);
+}
+
+@media (max-width: 351px) {
+    .login-content .login-box {
+        min-width: 100%;
+    }
+
+    .login-content .login-box .login-form,
+    .login-content .login-box .forget-form {
+        width: 100%;
+    }
+}
+
+.toggle-flip input[type="checkbox"] {
+    display: none;
+}
+
+.toggle-flip input[type="checkbox"]+.flip-indecator {
+    position: relative;
+    width: 60px;
+    height: 30px;
+    display: block;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-perspective: 90px;
+    perspective: 90px;
+}
+
+.toggle-flip input[type="checkbox"]+.flip-indecator:before,
+.toggle-flip input[type="checkbox"]+.flip-indecator:after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-block;
+    width: 100%;
+    line-height: 30px;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    text-align: center;
+    border-radius: 3px;
+    -webkit-transition: all 0.5s ease;
+    -o-transition: all 0.5s ease;
+    transition: all 0.5s ease;
+}
+
+.toggle-flip input[type="checkbox"]+.flip-indecator:before {
+    content: attr(data-toggle-off);
+    background-color: #E74C3C;
+    color: #fff;
+}
+
+.toggle-flip input[type="checkbox"]+.flip-indecator:after {
+    content: attr(data-toggle-on);
+    background-color: #009688;
+    color: #fff;
+    -webkit-transform: rotateY(-180deg);
+    transform: rotateY(-180deg);
+}
+
+.toggle-flip input[type="checkbox"]:checked+.flip-indecator:before {
+    -webkit-transform: rotateY(180deg);
+    transform: rotateY(180deg);
+}
+
+.toggle-flip input[type="checkbox"]:checked+.flip-indecator:after {
+    -webkit-transform: rotateY(0deg);
+    transform: rotateY(0deg);
+}
+
+.toggle-flip input[type="checkbox"]:disabled+.flip-indecator {
+    cursor: not-allowed !important;
+    color: #ccc;
+}
+
+.mtt-2 {
+    margin-top: 1rem;
+}
+
+.prevPhoto {
+    display: flex;
+    justify-content: center;
+    /* centrar imagen */
+    align-items: center;
+    /* centrar imagen vertical */
+    width: 300px;
+    height: 250px;
+    border: 1px solid #CCC;
+    position: relative;
+    cursor: pointer;
+    background: none;
+    /* quitar el fondo fijo */
+    margin: auto;
+}
+
+.prevPhoto label {
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+}
+
+.prevPhoto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.upimg,
+.notBlock {
+    display: none !important;
+}
+
+.errorArchivo {
+    font-size: 16px;
+    font-family: arial;
+    color: #cc0000;
+    text-align: center;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.delPhoto {
+    color: #FFF;
+    display: -webkit-flex;
+    display: -moz-flex;
+    display: -ms-flex;
+    display: -o-flex;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    background: red;
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    z-index: 10;
+}
+
+.prevPhoto:hover img {
+    transform: scale(1.05);
+}
+
+.input-group .form-control:focus {
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    border-color: #007bff;
+}
+
+.btn-primary:hover,
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: all 0.2s;
+}
+
+.card {
+    transition: all 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Floating labels */
+.floating-label {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.floating-label input,
+.floating-label select {
+    width: 100%;
+    padding: 1rem 0.75rem 0.25rem 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.5rem;
+    background: #fff;
+    transition: all 0.2s;
+}
+
+.floating-label label {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.75rem;
+    pointer-events: none;
+    color: #6c757d;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.floating-label input:focus+label,
+.floating-label input:not(:placeholder-shown)+label,
+.floating-label select:focus+label,
+.floating-label select:not([value=""])+label {
+    top: -0.6rem;
+    left: 0.65rem;
+    font-size: 0.75rem;
+    color: #007bff;
+    background: #fff;
+    padding: 0 0.25rem;
+}
+
+/* Card hover */
+.card {
+    transition: all 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Photo hover */
+.prevPhoto img {
+    transition: transform 0.3s;
+}
+
+.prevPhoto:hover img {
+    transform: scale(1.05);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 28px;
+}
+
+.switch input {
+    display: none;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    background-color: #ccc;
+    border-radius: 34px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transition: 0.4s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.4s;
+}
+
+input:checked+.slider {
+    background-color: #28a745;
+}
+
+input:checked+.slider:before {
+    transform: translateX(32px);
+}
+
+.slider .on,
+.slider .off {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    font-weight: bold;
+    color: white;
+    width: 50%;
+    text-align: center;
+}
+
+.slider .on {
+    left: 5px;
+}
+
+.slider .off {
+    right: 5px;
+}
+
+.slider.round {
+    border-radius: 34px;
+}
+
+.flip-toggle {
+    perspective: 100px;
+    display: inline-block;
+    width: 60px;
+    height: 28px;
+}
+
+.flip-toggle input {
+    display: none;
+}
+
+.flip-slider {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.4s;
+}
+
+.flip-slider .front,
+.flip-slider .back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    backface-visibility: hidden;
+    font-size: 12px;
+}
+
+.flip-slider .front {
+    background-color: #dc3545;
+    /* OFF rojo */
+    transform: rotateY(0deg);
+}
+
+.flip-slider .back {
+    background-color: #28a745;
+    /* ON verde */
+    transform: rotateY(180deg);
+}
+
+.flip-toggle input:checked+.flip-slider {
+    transform: rotateY(180deg);
+}
+
+/* CSS personalizado para el botón gradiente */
+.btn-gradient-warning {
+    background: linear-gradient(45deg, #ffc107, #ff9800); /* Naranja a amarillo */
+    border: none;
+    color: white; /* Texto blanco para contraste */
+    box-shadow: 0 4px 10px rgba(255, 152, 0, 0.4); /* Sombra para profundidad */
+    transition: all 0.3s ease;
+}
+
+.btn-gradient-warning:hover {
+    background: linear-gradient(45deg, #ff9800, #ffc107); /* Invertir gradiente al hover */
+    box-shadow: 0 6px 15px rgba(255, 152, 0, 0.6);
+    transform: translateY(-1px); /* Pequeño efecto de elevación */
+}
+
+.btn-gradient-warning:focus {
+    box-shadow: 0 0 0 0.25rem rgba(255, 152, 0, 0.5); /* Anillo de foco */
+}
