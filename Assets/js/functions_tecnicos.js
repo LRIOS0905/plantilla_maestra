@@ -1,7 +1,6 @@
-// ===============================
-// VARIABLES GLOBALES
-// ===============================
-const formTecnico = document.getElementById("formTecnico");
+// ===============================================
+// CONSTANTES Y VARIABLES GLOBALES
+// ===============================================
 let tableTecnicos;
 let rowTable = "";
 
@@ -10,25 +9,77 @@ const URL_TECNICOS_GET = `${base_url}/Tecnicos/getTecnicos`;
 const URL_TECNICOS_SET = `${base_url}/Tecnicos/setTecnico`;
 const UPLOADS_PATH = `${base_url}/Assets/images/uploads/`; // Ruta de subidas
 
+// --- CONSTANTES PARA LA CARGA DINÁMICA ---
+const modalContainer = document.getElementById("modalContainer");
+const URL_MODAL_GET = `${base_url}/Tecnicos/getModal`;
+
+// ===============================================
+// FUNCIÓN PRINCIPAL DE CARGA DINÁMICA DEL MODAL 🚀
+// ===============================================
+
+/**
+ * Carga el HTML del modal desde el controlador (via AJAX) y lo inyecta en el DOM.
+ * Este proceso es CRÍTICO, ya que asigna todos los listeners al contenido inyectado.
+ */
+async function loadModalTecnico() {
+    try {
+        const res = await fetch(URL_MODAL_GET);
+
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+
+        const htmlContent = await res.text();
+
+        // 1. Inyecta el HTML en el contenedor
+        modalContainer.innerHTML = htmlContent;
+
+        // 2. Obtener referencias de los elementos inyectados
+        const formTecnicoInjected = document.getElementById("formTecnico");
+        const fotoPerfilInput = document.getElementById("foto_perfil");
+        const fotoCedulaInput = document.getElementById("foto_cedula");
+
+        if (!formTecnicoInjected) {
+            throw new Error("El contenido del modal no se cargó correctamente (form ID missing).");
+        }
+
+        // 3. Asignar el listener de SUBMIT al formulario inyectado
+        formTecnicoInjected.addEventListener("submit", handleFormTecnico);
+
+        // 4. Asignar LISTENERS DE INPUT FILE al contenido inyectado
+        if (fotoPerfilInput) {
+            fotoPerfilInput.addEventListener("change", function () {
+                previewImage(this);
+            });
+        }
+        if (fotoCedulaInput) {
+            fotoCedulaInput.addEventListener("change", function () {
+                previewImage(this);
+            });
+        }
+
+        // 5. Inicializar plugins para los elementos dentro del modal (Select2, Switch, etc.)
+        // Se llama a la función global expuesta en footerAdmin.php
+        if (typeof window.initPluginsDinamicos === 'function') {
+            window.initPluginsDinamicos();
+        }
+
+    } catch (error) {
+        console.error("Error al cargar o inicializar el modal:", error);
+        mostrarError("Error al cargar la plantilla del formulario. Intente recargar la página.");
+    }
+}
+
 // ===============================
-// INICIO
+// INICIO (MODIFICADO)
 // ===============================
 document.addEventListener("DOMContentLoaded", () => {
     initDataTableTecnicos();
-    // Asignar el listener al formulario del modal
-    formTecnico.addEventListener("submit", handleFormTecnico);
 
-    // --- LISTENERS DE INPUT FILE ---
-    // Ambos listeners llaman a la función principal de previsualización
-    document.getElementById("foto_perfil").addEventListener("change", function () {
-        previewImage(this);
-    });
+    // 🚀 Llamar a la función de carga dinámica al iniciar la página
+    loadModalTecnico();
 
-    document.getElementById("foto_cedula").addEventListener("change", function () {
-        previewImage(this);
-    });
-
-    // --- Listener único para el botón de remover ---
+    // --- Listener delegado para el botón de remover (PERMANECE AQUÍ) ---
     document.addEventListener("click", function (e) {
         if (e.target.closest(".btn-remove-img")) {
             e.preventDefault();
@@ -76,12 +127,15 @@ function reloadTableTecnicos() {
 async function handleFormTecnico(e) {
     e.preventDefault();
 
+    // Referencia al formulario inyectado
+    const formTecnicoInjected = e.target;
+
     // Captura y sanitización simple de campos
     const tecnico = {
-        strNombre: document.getElementById("txtNombre").value.trim(),
-        strCedula: document.getElementById("txtCedula").value.trim(),
-        strTecnologia: document.getElementById("listTecnologia").value,
-        intStatus: document.getElementById("listStatus").value
+        strNombre: formTecnicoInjected.querySelector("#txtNombre").value.trim(),
+        strCedula: formTecnicoInjected.querySelector("#txtCedula").value.trim(),
+        strTecnologia: formTecnicoInjected.querySelector("#listTecnologia").value,
+        intStatus: formTecnicoInjected.querySelector("#listStatus").value
     };
 
     // Usando tu función de validación
@@ -89,8 +143,8 @@ async function handleFormTecnico(e) {
         return alertaMensaje("El Nombre, Cédula, Tecnología y Estado son obligatorios.");
     }
 
-    // postFormData usa FormData(formTecnico), que incluye automáticamente los inputs file y hidden
-    const req = await postFormData(URL_TECNICOS_SET, formTecnico);
+    // postFormData usa FormData(formTecnicoInjected)
+    const req = await postFormData(URL_TECNICOS_SET, formTecnicoInjected);
 
     if (req.status) {
         $("#modalFormTecnico").modal("hide");
@@ -100,11 +154,17 @@ async function handleFormTecnico(e) {
 }
 
 // ===============================
-// ABRIR MODAL NUEVO TÉCNICO
+// ABRIR MODAL NUEVO TÉCNICO (MODIFICADO)
 // ===============================
 function openModal(resetOnly = false) {
+    const formTecnicoInjected = document.getElementById("formTecnico");
+
+    if (!formTecnicoInjected) {
+        return mostrarError("Error interno: El formulario del modal no está en el DOM.");
+    }
+
     // Si no es solo un reset, aseguramos que el ID esté vacío para una nueva creación
-    if (!resetOnly) document.getElementById("idTecnico").value = "";
+    if (!resetOnly) formTecnicoInjected.querySelector("#idTecnico").value = "";
 
     document.querySelector("#titleModal").textContent = "Nuevo Técnico";
 
@@ -118,29 +178,40 @@ function openModal(resetOnly = false) {
     btn.classList.add("btn-primary");
     document.querySelector("#btnText").textContent = "Guardar";
 
-    formTecnico.reset();
+    formTecnicoInjected.reset();
 
     // --- LIMPIAR CAMPOS DE IMÁGENES y previsualizaciones al resetear el modal ---
-    document.getElementById("foto_actual_perfil").value = "";
-    document.getElementById("foto_remove_perfil").value = 0;
-    document.getElementById("foto_perfil").nextElementSibling.textContent = "Subir Imagen...";
+    formTecnicoInjected.querySelector("#foto_actual_perfil").value = "";
+    formTecnicoInjected.querySelector("#foto_remove_perfil").value = 0;
+    formTecnicoInjected.querySelector("#foto_perfil").nextElementSibling.textContent = "Subir Imagen...";
 
-    document.getElementById("foto_actual_cedula").value = "";
-    document.getElementById("foto_remove_cedula").value = 0;
-    document.getElementById("foto_cedula").nextElementSibling.textContent = "Subir Imagen...";
+    formTecnicoInjected.querySelector("#foto_actual_cedula").value = "";
+    formTecnicoInjected.querySelector("#foto_remove_cedula").value = 0;
+    formTecnicoInjected.querySelector("#foto_cedula").nextElementSibling.textContent = "Subir Imagen...";
 
     document.getElementById("previewPerfil").innerHTML = "";
     document.getElementById("previewCedula").innerHTML = "";
     // -------------------------------------------------------------------------
 
+    // Re-inicializar plugins (Select2, Switch, etc.) después del reset
+    if (typeof window.initPluginsDinamicos === 'function') {
+        window.initPluginsDinamicos();
+    }
+
     $('#modalFormTecnico').modal("show");
 }
 
 // ===============================
-// EDITAR TÉCNICO
+// EDITAR TÉCNICO (MODIFICADO)
 // ===============================
 async function fntEditTecnico(idtecnico) {
     try {
+        const formTecnicoInjected = document.getElementById("formTecnico");
+
+        if (!formTecnicoInjected) {
+            return mostrarError("Error interno: El formulario del modal no está en el DOM.");
+        }
+
         const req = await getJSON(`${base_url}/Tecnicos/getTecnico/${idtecnico}`);
 
         if (!req.status) {
@@ -150,23 +221,23 @@ async function fntEditTecnico(idtecnico) {
         const data = req.data;
 
         // Rellenar campos del formulario
-        document.getElementById("idTecnico").value = data.id_tecnico;
-        document.getElementById("txtNombre").value = data.nombre;
-        document.getElementById("txtCedula").value = data.cedula;
-        document.getElementById("txtTelefono").value = data.telefono;
-        document.getElementById("listTecnologia").value = data.tecnologia;
-        document.getElementById("listStatus").value = data.status;
+        formTecnicoInjected.querySelector("#idTecnico").value = data.id_tecnico;
+        formTecnicoInjected.querySelector("#txtNombre").value = data.nombre;
+        formTecnicoInjected.querySelector("#txtCedula").value = data.cedula;
+        formTecnicoInjected.querySelector("#txtTelefono").value = data.telefono;
+        formTecnicoInjected.querySelector("#listTecnologia").value = data.tecnologia;
+        formTecnicoInjected.querySelector("#listStatus").value = data.status;
 
         // --- Llenar campos de fotos (RUTAS Y PREVISUALIZACIÓN) ---
         // 1. Asignar rutas y resetear flags
-        document.getElementById("foto_actual_perfil").value = data.img_perfil || "";
-        document.getElementById("foto_remove_perfil").value = 0;
-        document.getElementById("foto_actual_cedula").value = data.img_cedula || "";
-        document.getElementById("foto_remove_cedula").value = 0;
+        formTecnicoInjected.querySelector("#foto_actual_perfil").value = data.img_perfil || "";
+        formTecnicoInjected.querySelector("#foto_remove_perfil").value = 0;
+        formTecnicoInjected.querySelector("#foto_actual_cedula").value = data.img_cedula || "";
+        formTecnicoInjected.querySelector("#foto_remove_cedula").value = 0;
 
         // 2. Recargar las previsualizaciones usando la función principal
-        previewImage(document.getElementById("foto_perfil"));
-        previewImage(document.getElementById("foto_cedula"));
+        previewImage(formTecnicoInjected.querySelector("#foto_perfil"));
+        previewImage(formTecnicoInjected.querySelector("#foto_cedula"));
         // ------------------------------------------------------------------
 
         // Cambiar textos y estilos para edición
@@ -180,6 +251,11 @@ async function fntEditTecnico(idtecnico) {
         btn.classList.remove("btn-primary");
         btn.classList.add("btn-info");
         document.querySelector("#btnText").textContent = "Actualizar";
+
+        // Re-inicializar plugins (Select2, Switch, etc.)
+        if (typeof window.initPluginsDinamicos === 'function') {
+            window.initPluginsDinamicos();
+        }
 
         $("#modalFormTecnico").modal("show");
     } catch (error) {
@@ -198,7 +274,6 @@ async function fntViewTecnico(idtecnico) {
 
         if (!req.status) {
             Swal.fire('Error', req.msg, 'error');
-            // Asegurarse de que si falla, el botón de PDF quede deshabilitado.
             document.getElementById("btnPdfTecnico").setAttribute("disabled", "true");
             return;
         }
@@ -233,7 +308,7 @@ async function fntViewTecnico(idtecnico) {
         // Datos de Perfil y Generales
         document.getElementById("titleModalView").innerHTML = `<i class="fas fa-tools mr-2"></i> Perfil del Técnico: ${data.nombre}`;
         document.getElementById("celNombreCompleto").textContent = data.nombre;
-        document.getElementById("celIdTecnico").textContent = data.id_tecnico; // ID crucial para el PDF
+        document.getElementById("celIdTecnico").textContent = data.id_tecnico;
         document.getElementById("celCedula").textContent = data.cedula;
         document.getElementById("celTelefono").textContent = data.telefono || 'N/A';
         document.getElementById("celFechaRegistro").textContent = data.fecha_creacion || 'N/A';
@@ -243,7 +318,7 @@ async function fntViewTecnico(idtecnico) {
         document.getElementById("celTecnologia").classList.add(techBadgeClass);
         document.getElementById("celTecnologia").textContent = data.tecnologia;
 
-        // Icono de Tecnología (Aplicamos la clase de color)
+        // Icono de Tecnología
         const iconoTecnologia = document.getElementById("celIconoTecnologia");
         iconoTecnologia.className = techIconClass + ` fa-3x mb-2 ${techColorClass}`;
 
@@ -264,13 +339,12 @@ async function fntViewTecnico(idtecnico) {
 
         // --- LÓGICA AGREGADA: HABILITAR BOTÓN PDF ---
         document.getElementById("btnPdfTecnico").removeAttribute("disabled");
-        // Aseguramos que el texto del botón esté en su estado original por si quedó "Generando..."
         document.getElementById("btnPdfTecnico").innerHTML = '<i class="fas fa-file-pdf mr-1"></i> Descargar Reporte PDF';
 
 
     } catch (error) {
         mostrarError(error);
-        document.getElementById("btnPdfTecnico").setAttribute("disabled", "true"); // Deshabilitar si hay error
+        document.getElementById("btnPdfTecnico").setAttribute("disabled", "true");
     }
 }
 
@@ -357,13 +431,13 @@ function previewImage(input) {
  */
 function createPreviewHTML(imgPath, inputId) {
     return `
-        <div class="img-upload-container position-relative">
-            <img src="${imgPath}" alt="Preview" class="img-thumbnail" style="max-height: 100px;">
-            <button type="button" class="btn btn-sm btn-danger btn-remove-img position-absolute" data-input="${inputId}" style="top:5px; right:5px;">
-                <i class="fas fa-trash-alt"></i>
-            </button>
-        </div>
-    `;
+        <div class="img-upload-container position-relative">
+            <img src="${imgPath}" alt="Preview" class="img-thumbnail" style="max-height: 100px;">
+            <button type="button" class="btn btn-sm btn-danger btn-remove-img position-absolute" data-input="${inputId}" style="top:5px; right:5px;">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+        </div>
+    `;
 }
 
 /**
@@ -390,7 +464,7 @@ function resetImageInput(inputId) {
 
 
 // ===============================
-// UTILIDADES (Se asume que estas funciones son necesarias para el flujo)
+// UTILIDADES (HELPERS)
 // ===============================
 function alertaMensaje(msg) {
     Swal.fire({

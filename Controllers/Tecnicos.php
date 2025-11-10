@@ -44,10 +44,32 @@ class Tecnicos extends Controllers
     }
 
     // =========================
+    // NUEVA FUNCIÓN: Obtener el contenido HTML del Modal (Vía AJAX) 🚀
+    // =========================
+    public function getModal()
+    {
+        // Solo necesitamos permiso de lectura (r) para cargar la plantilla, 
+        // pero puedes usar (w) o (u) si quieres restringir el acceso al modal.
+        if (!$_SESSION['permisosMod']['r']) {
+            echo "Acceso denegado."; // Puedes devolver un mensaje de error simple
+            exit;
+        }
+
+        // Asumimos que la vista del modal se llama 'modalTecnico.php' y está en Views/Tecnicos/
+        // La función getHtmlView renderiza la vista y devuelve su contenido HTML.
+        $htmlModal = $this->views->getHtmlView($this, "modalTecnico", null);
+
+        // Devolvemos el HTML directamente para que JavaScript lo inyecte.
+        echo $htmlModal;
+        exit;
+    }
+
+    // =========================
     // 1. Obtener todos los técnicos (para DataTable)
     // =========================
     public function getTecnicos()
     {
+        // ... (Tu código actual de getTecnicos permanece sin cambios) ...
         if ($_SESSION['permisosMod']['r']) {
             $arrData = $this->model->selectTecnicos();
 
@@ -61,17 +83,17 @@ class Tecnicos extends Controllers
                 // Mostrar la tecnología con un badge
                 $arrData[$key]['tecnologia'] = '<span class="badge badge-info">' . $tecnico['tecnologia'] . '</span>';
 
-                // --- Botones de Opciones ---
+                // --- Botones de Opciones: Estilizados y con Sombra ---
                 $btnView = $_SESSION['permisosMod']['r']
-                    ? '<button class="btn btn-secondary btn-sm btnViewTecnico" onClick="fntViewTecnico(' . $tecnico['id_tecnico'] . ')" title="Ver Detalle"><i class="fas fa-eye"></i></button> '
+                    ? '<button class="btn btn-info btn-sm shadow-sm rounded-pill btnViewTecnico" onClick="fntViewTecnico(' . $tecnico['id_tecnico'] . ')" title="Ver Detalle"><i class="fas fa-eye"></i></button> '
                     : '';
 
                 $btnEdit = $_SESSION['permisosMod']['u']
-                    ? '<button class="btn btn-primary btn-sm btnEditTecnico" onClick="fntEditTecnico(' . $tecnico['id_tecnico'] . ')" title="Editar"><i class="fas fa-edit"></i></button> '
+                    ? '<button class="btn btn-warning btn-sm shadow-sm rounded-pill btnEditTecnico" onClick="fntEditTecnico(' . $tecnico['id_tecnico'] . ')" title="Editar"><i class="fas fa-edit"></i></button> '
                     : '';
 
                 $btnDelete = $_SESSION['permisosMod']['d']
-                    ? '<button class="btn btn-danger btn-sm btnDelTecnico" onClick="fntDelTecnico(' . $tecnico['id_tecnico'] . ')" title="Eliminar"><i class="fas fa-minus-circle"></i></button>'
+                    ? '<button class="btn btn-danger btn-sm shadow-sm rounded-pill btnDelTecnico" onClick="fntDelTecnico(' . $tecnico['id_tecnico'] . ')" title="Eliminar"><i class="fas fa-trash-alt"></i></button>' // Usamos fa-trash-alt por ser más común
                     : '';
 
                 $arrData[$key]['options'] = '<div class="text-center">' . $btnView . $btnEdit . $btnDelete . '</div>';
@@ -87,6 +109,7 @@ class Tecnicos extends Controllers
     // =========================
     public function setTecnico()
     {
+        // ... (Tu código actual de setTecnico permanece sin cambios) ...
         if (($_SESSION['permisosMod']['w'] || $_SESSION['permisosMod']['u']) && $_POST) {
 
             // 1. Sanitización y captura de datos POST
@@ -188,6 +211,7 @@ class Tecnicos extends Controllers
     // =========================
     public function getTecnico(int $idtecnico)
     {
+        // ... (Tu código actual de getTecnico permanece sin cambios) ...
         if ($_SESSION['permisosMod']['r']) {
             $idtecnico = intval(strClean($idtecnico));
 
@@ -209,6 +233,7 @@ class Tecnicos extends Controllers
     // =========================
     public function delTecnico()
     {
+        // ... (Tu código actual de delTecnico permanece sin cambios) ...
         if ($_SESSION['permisosMod']['d'] && $_POST) {
             $idTecnico = intval($_POST['idTecnico']);
 
@@ -235,6 +260,7 @@ class Tecnicos extends Controllers
     // =========================
     public function reporte(int $idTecnico)
     {
+        // ... (Tu código actual de reporte permanece sin cambios) ...
         // 1. Verificación de Permisos
         if (!$_SESSION['permisosMod']['r']) {
             header('location: ' . base_url() . '/dashboard');
@@ -291,12 +317,8 @@ class Tecnicos extends Controllers
 
 
         // 4. GENERACIÓN DEL PDF CON DOMPDF (ACTIVADA)
-
-        // ⚠️ REVISA ESTA RUTA DE DOMPDF. 
-        // Si tu autoloader global no carga Dompdf, esta línea es vital.
         require_once("vendor/autoload.php");
 
-        // Ahora Dompdf se resuelve gracias a la declaración 'use Dompdf\Dompdf;'
         $dompdf = new Dompdf();
 
         $options = $dompdf->getOptions();
